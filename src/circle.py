@@ -16,6 +16,7 @@ class Circle(Figure):
     def perimeter(self):
         return 2 * math.pi * self.radius
 
+    @property
     def area(self):
         return math.pi * self.radius ** 2
 
