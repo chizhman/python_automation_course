@@ -16,9 +16,11 @@ class Triangle(Figure):
         if not (side_a + side_b > side_c and side_b + side_c > side_a and side_c + side_a > side_b):
             raise ValueError(f"Such a triangle cannot exist with sides: {side_a}, {side_b}, {side_c}")
 
+    @property
     def perimeter(self):
         return self.side_a + self.side_b + self.side_c
 
+    @property
     def area(self):
-        p = self.perimeter() / 2
+        p = self.perimeter / 2
         return (p * (p - self.side_a) * (p - self.side_b) * (p - self.side_c)) ** 0.5
