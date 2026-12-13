@@ -1,73 +1,58 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
+from pages_prestashop.main_page import MainPage
+from pages_prestashop.login_page import LoginPage
+from pages_prestashop.product_card_page import ProductCardPage
+from pages_prestashop.cart_page import CartPage
+from pages_prestashop.catalog_page import CatalogPage
+
 
 def test_login_and_logout(browser, wait, url, credentials_for_login):
-    email = credentials_for_login["email"]
-    passwd = credentials_for_login["passwd"]
+    main_page = MainPage(browser, wait)
+    login_page = LoginPage(browser, wait)
 
     browser.get(url)
+    main_page.open_login_page()
+    login_page\
+        .enter_email(credentials_for_login["email"])\
+        .enter_password(credentials_for_login["passwd"])\
+        .log_in_account()
+    assert main_page.account_info_is_displayed()
 
-    log_in_open_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//a[@title='Log in to your customer account']")))
-    log_in_open_button.click()
-
-    email_input = wait.until(EC.visibility_of_element_located((By.ID, "field-email")))
-    email_input.send_keys(email)
-    passwd_input = wait.until(EC.visibility_of_element_located((By.ID, "field-password")))
-    passwd_input.send_keys(passwd)
-    sign_in_button = wait.until(EC.element_to_be_clickable((By.ID, 'submit-login')))
-    sign_in_button.click()
-    account_info_note = wait.until(EC.visibility_of_element_located((By.XPATH, "//a[@title='View my customer account']")))
-    assert account_info_note.is_displayed()
-
-    sign_out_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//a[normalize-space()='Sign out']")))
-    sign_out_button.click()
-    log_in_open_after_logout_button = wait.until(EC.visibility_of_element_located((By.XPATH, "//a[@title='Log in to your customer account']")))
-    assert log_in_open_after_logout_button.is_displayed()
+    main_page.logout()
+    assert main_page.login_button_is_displayed()
 
 
 def test_adding_to_cart(browser, wait, url):
+    product_card_page = ProductCardPage(browser, wait)
+    cart_page = CartPage(browser, wait)
+
     browser.get(url)
-    product_card_button = browser.find_element(By.XPATH, '//article[@class="product-miniature js-product-miniature" and @data-id-product="1"]')
-    product_card_button.click()
+    product_card_page.open_product_card(url)
+    product_card_page.add_product_to_cart()
+    assert product_card_page.added_to_cart_modal_is_displayed()
 
-    add_to_card_button = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, "button.add-to-cart")))
-    assert add_to_card_button.is_enabled()
-    add_to_card_button.click()
-    modal_label_of_added_product = wait.until(EC.visibility_of_element_located((By.ID, "myModalLabel")))
-    assert modal_label_of_added_product.is_displayed()
-
-    proceed_button = wait.until(EC.element_to_be_clickable((By.XPATH, "//a[contains(normalize-space(), 'Proceed to checkout')]")))
-    proceed_button.click()
-    cart_items = browser.find_elements(By.CSS_SELECTOR, "li.cart-item")
-    assert len(cart_items) > 0
+    product_card_page.proceed_to_checkout()
+    assert cart_page.has_one_item_or_more()
 
 
 def test_price_change_on_main_page(browser, wait, url):
+    main_page = MainPage(browser, wait)
+
     browser.get(url)
-    first_price = browser.find_element(By.CSS_SELECTOR, "article.product-miniature[data-id-product='1'] span.price")
-    first_price_text = first_price.text.strip()
+    first_price = main_page.get_product_price_text()
+    main_page.switch_currency_to_usd()
 
-    currency_button = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[aria-label="Currency dropdown"]')))
-    currency_button.click()
-    usd_currency = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, 'a[title="US Dollar"]')))
-    usd_currency.click()
-
-    change_price_text = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "article.product-miniature[data-id-product='1'] span.price")))
-    assert not first_price_text == change_price_text
+    change_price = main_page.get_product_price_text()
+    assert not first_price == change_price
 
 
 def test_price_change_on_catalog_page(browser, wait, url, accessories_button):
-    accessories_button.click()
-    assert browser.title == "Accessories"
+    main_page = MainPage(browser, wait)
+    catalog_page = CatalogPage(browser, wait)
 
-    first_price = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "article.product-miniature[data-id-product='7'] span.price")))
-    first_price_text = first_price.text.strip()
+    catalog_page.open_accessories_page(browser, accessories_button)
+    first_price = catalog_page.get_product_price_text()
+    main_page.switch_currency_to_usd()
 
-    currency_button = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, 'button[aria-label="Currency dropdown"]')))
-    currency_button.click()
-    usd_currency = wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, 'a[title="US Dollar"]')))
-    usd_currency.click()
-
-    change_price_text = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "article.product-miniature[data-id-product='7'] span.price")))
-    assert not first_price_text == change_price_text
+    change_price = catalog_page.get_product_price_text()
+    assert not first_price == change_price
 
