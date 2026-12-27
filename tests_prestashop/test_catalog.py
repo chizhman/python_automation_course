@@ -1,33 +1,31 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-
+from pages_prestashop.catalog_page import CatalogPage
 
 
 def test_filters_suppliers_display(browser, wait, url, accessories_button):
-    accessories_button.click()
-    assert browser.title == "Accessories"
-    assert wait.until(EC.visibility_of_element_located((By.ID, "search_filters_suppliers"))).is_displayed()
+    catalog_page = CatalogPage(browser, wait)
+    catalog_page.open_accessories_page(browser, accessories_button)
+    assert catalog_page.suppliers_filters_is_displayed()
+
 
 def test_filters_block_display(browser, wait, url, accessories_button):
-    accessories_button.click()
-    assert browser.title == "Accessories"
-    assert wait.until(EC.visibility_of_element_located((By.ID, "search_filters_wrapper"))).is_displayed()
+    catalog_page = CatalogPage(browser, wait)
+    catalog_page.open_accessories_page(browser, accessories_button)
+    assert catalog_page.filters_block_is_displayed()
+
 
 def test_home_accessories_display(browser, wait, accessories_button):
-    accessories_button.click()
-    assert browser.title == "Accessories"
-    home_accessories_button = wait.until(EC.element_to_be_clickable((By.XPATH, '//a[@class="subcategory-name" and normalize-space()="Home Accessories"]')))
-    assert home_accessories_button.is_displayed()
-    home_accessories_image = wait.until(EC.visibility_of_element_located((By.XPATH,'//a[@title="Home Accessories"]')))
-    assert home_accessories_image.is_displayed()
+    catalog_page = CatalogPage(browser, wait)
+    catalog_page.open_accessories_page(browser, accessories_button)
+    assert catalog_page.home_accessories_image_is_displayed() and catalog_page.home_accessories_name_is_displayed()
 
 def test_category_description_check(browser, wait, url, accessories_button):
-    accessories_button.click()
-    assert browser.title == "Accessories"
-    assert wait.until(EC.visibility_of_element_located((By.ID, "category-description"))).is_displayed()
+    catalog_page = CatalogPage(browser, wait)
+    catalog_page.open_accessories_page(browser, accessories_button)
+    assert catalog_page.category_description_is_displayed()
+
 
 def test_products_block_display(browser, wait, url, accessories_button):
-    accessories_button.click()
-    assert browser.title == "Accessories"
-    assert wait.until(EC.visibility_of_element_located((By.ID, "products"))).is_displayed()
+    catalog_page = CatalogPage(browser, wait)
+    catalog_page.open_accessories_page(browser, accessories_button)
+    assert catalog_page.products_block_is_displayed()
 
